@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 rescap">
+
+  <Identity
+    Name="TubaWinUi3.TaskPeek"
+    Publisher="CN=CC2339A5-C760-46C3-91D8-130408AF3528"
+    Version="1.0.0.0" />
+
+  <Properties>
+    <DisplayName>TaskPeek 任务管理器</DisplayName>
+    <PublisherDisplayName>罗澜嘎嘎</PublisherDisplayName>
+    <Logo>Assets\Msix\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="zh-CN" />
+  </Resources>
+
+  <Applications>
+    <Application Id="App"
+      Executable="TaskPeek.exe"
+      EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="TaskPeek 任务管理器"
+        Description="任务管理器 · 性能监视与进程管理"
+        BackgroundColor="#1F6FEB"
+        Square150x150Logo="Assets\Msix\Square150x150Logo.png"
+        Square44x44Logo="Assets\Msix\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Msix\Wide310x150Logo.png" />
+        <uap:SplashScreen Image="Assets\Msix\SplashScreen.png" />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

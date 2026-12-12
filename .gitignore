@@ -1,0 +1,32 @@
+# 构建产物
+bin/
+obj/
+MSIXOutput/
+*.msix
+*.msixupload
+*.appx
+*.appxupload
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+
+# 日志与临时
+*.log
+build-*.log
+.shots/
+TestResults/
+*.tmp
+
+# 签名材料
+*.pfx
+*.cer
+store-pfx-password.txt
+
+# 系统
+Thumbs.db
+desktop.ini
+.DS_Store
