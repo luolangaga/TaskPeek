@@ -17,7 +17,9 @@ public sealed partial class MainWindow : Window
 {
     public MainWindow()
     {
+        StartupTrace.Mark("MainWindow 构造开始");
         InitializeComponent();
+        StartupTrace.Mark("MainWindow InitializeComponent 完成");
         Title = "TaskPeek 任务管理器";
 
         TryApplyBackdrop();
@@ -37,7 +39,9 @@ public sealed partial class MainWindow : Window
         // 顶栏搜索随窗口宽度伸缩：窄窗口先收品牌文字，再缩搜索胶囊。
         TitleBarRoot.SizeChanged += (_, e) => UpdateTitleBarLayout(e.NewSize.Width);
         LocalizationService.LanguageChanged += ApplyLocalization;
-        ApplyLocalization();
+        // 构造里不再刷一次文案：启动时本地化还在后台跑，此刻只能拿到 fallback，
+        // 白跑一遍还要走几十次字典查询；统一放到 InitializeContent 里补。
+        StartupTrace.Mark("MainWindow 构造完成");
     }
 
     /// <summary>
@@ -46,9 +50,12 @@ public sealed partial class MainWindow : Window
     /// </summary>
     public void InitializeContent()
     {
+        // 启动时本地化在后台跑，窗口骨架先出来；这里补一次文案刷新。
+        ApplyLocalization();
         if (ContentFrame.Content is null)
             ContentFrame.Navigate(typeof(HardwareDetailPage));
         AttachPageSearch();
+        StartupTrace.Mark("首页内容填充完成");
     }
 
     #region 顶栏搜索

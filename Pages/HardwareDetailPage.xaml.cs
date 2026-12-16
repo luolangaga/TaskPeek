@@ -59,13 +59,17 @@ public sealed partial class HardwareDetailPage : Page, ILocalizablePage, Monitor
 
     public HardwareDetailPage()
     {
+        StartupTrace.Mark("首页构造开始");
         InitializeComponent();
+        StartupTrace.Mark("首页 InitializeComponent 完成");
         ContentArea.RenderTransform = new TranslateTransform();
         // 构造函数在 Frame.Navigate 内部执行：这里抛出的异常会直接终止进程
         // （历史事故：导航目标缺 XAML 元数据时 0xc0000005）。图表初始化会加载
         // SkiaSharp 原生库，失败只应让实时图表不可用，不能让整页进不去。
         UiGuard.Run("硬件详情图表初始化", ChartInitializer.EnsureConfigured);
+        StartupTrace.Mark("SkiaSharp 图表初始化完成");
         InitializeProcessList();
+        StartupTrace.Mark("进程列表初始化完成");
         PerfScroll.SizeChanged += (_, _) => UpdatePerfBodyHeight();
         ApplyMonitorLabels();
         InitializeSampleRateBox();
@@ -77,6 +81,7 @@ public sealed partial class HardwareDetailPage : Page, ILocalizablePage, Monitor
         {
             if (!_pageAlive) return;
             RefreshProcessTheme();
+            UpdateRailIndicator(false);
             StopRealtimeMonitor();
             InitRealtimeMonitor();
             if (_lastDetailData is not null)
@@ -90,6 +95,7 @@ public sealed partial class HardwareDetailPage : Page, ILocalizablePage, Monitor
 
     private void HardwareDetailPage_Loaded(object sender, RoutedEventArgs e)
     {
+        StartupTrace.Mark("首页 Loaded 开始");
         _pageAlive = true;
         // Loaded 由 XAML 直接调用：这里抛出的异常会穿透 ABI 边界变成 stowed exception
         // （0xc000027b）直接终止进程，必须就地兜住。
@@ -99,7 +105,13 @@ public sealed partial class HardwareDetailPage : Page, ILocalizablePage, Monitor
             AttachSettingsListener();
             // 硬件详情只在真正进入“硬件参数”页时加载：15 路 WMI 会拉起几十个线程和
             // 大量 COM/XAML 原生内存，进程页默认视图不需要它。右侧配置先给轻量摘要。
-            UiGuard.Run("配置摘要", RefreshConfigSummary);
+            // 配置摘要要同步走一批 WMI 查询，放在 Loaded 里会把这部分时间直接算进
+            // “启动要多久”；排到空闲队列，让首帧先画出来。
+            DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+            {
+                if (!_pageAlive) return;
+                UiGuard.Run("配置摘要", RefreshConfigSummary);
+            });
             var inWindow = BuiltinToolWindow.IsInToolWindow(this);
             if (inWindow)
             {
@@ -129,6 +141,7 @@ public sealed partial class HardwareDetailPage : Page, ILocalizablePage, Monitor
             UpdateBoardFillHeight();
             if (!inWindow) ApplyDefaultMode();
         });
+        StartupTrace.Mark("首页 Loaded 完成");
     }
 
     private void HardwareDetailPage_Unloaded(object sender, RoutedEventArgs e) => TeardownMonitor();

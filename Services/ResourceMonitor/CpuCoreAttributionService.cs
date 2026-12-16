@@ -34,7 +34,10 @@ public sealed class CpuCoreAttributionService
 
     public bool IsAvailable
     {
-        get { lock (_lock) return _session is not null && !_failed; }
+        get
+        {
+            lock (_lock) return _session is not null && !_failed;
+        }
     }
 
     public string UnavailableReason
